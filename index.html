@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CAT CPNS Online</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-icon">▦</span><div><b>CAT CPNS ONLINE</b><small>Simulasi Seleksi Kompetensi Dasar</small></div></div>
+    <div id="session-label" class="session-label">Belum login</div>
+  </header>
+  <main>
+    <section id="setup-screen" class="panel narrow">
+      <h1>Pengaturan awal</h1>
+      <p>Masukkan URL dan anon key project Supabase. Konfigurasi disimpan di browser perangkat ini.</p>
+      <label>Supabase Project URL<input id="supabase-url" placeholder="https://xxxx.supabase.co"></label>
+      <label>Supabase anon/public key<textarea id="supabase-key" rows="3" placeholder="eyJ..."></textarea></label>
+      <button id="save-config" class="primary">Simpan konfigurasi</button>
+      <p class="hint">Jangan pernah memasukkan service-role key ke halaman ini.</p>
+    </section>
+
+    <section id="login-screen" class="panel narrow hidden">
+      <div class="eyebrow">PORTAL PESERTA & ADMIN</div>
+      <h1>Masuk ke ruang ujian</h1>
+      <p>Gunakan email/ID login dan password yang diberikan administrator.</p>
+      <label>Email / ID login<input id="login-email" autocomplete="username" placeholder="peserta001@cat.local"></label>
+      <label>Password<input id="login-password" type="password" autocomplete="current-password" placeholder="Password"></label>
+      <button id="login-btn" class="primary">Login</button>
+      <button id="edit-config" class="linkbtn">Ubah konfigurasi server</button>
+      <div id="login-error" class="error"></div>
+    </section>
+
+    <section id="participant-screen" class="hidden">
+      <div class="welcome"><div><div class="eyebrow">DASHBOARD PESERTA</div><h1 id="participant-name">Selamat datang</h1><p>Pastikan koneksi internet stabil sebelum memulai ujian.</p></div><button id="logout-btn" class="outline">Keluar</button></div>
+      <div class="stats"><div class="stat"><small>Jumlah soal</small><b>110</b></div><div class="stat"><small>Durasi</small><b>100 menit</b></div><div class="stat"><small>Komposisi</small><b>30 / 35 / 45</b></div></div>
+      <div class="panel"><h2>Petunjuk ujian</h2><ul><li>TWK 30 soal, TIU 35 soal, TKP 45 soal.</li><li>TWK dan TIU: jawaban benar bernilai 5.</li><li>TKP: nilai pilihan 1 sampai 5.</li><li>Timer dimulai ketika tombol Mulai Ujian ditekan. Waktu berakhir otomatis saat 100 menit habis.</li><li>Jawaban disimpan ke server setiap kali peserta memilih opsi.</li></ul><div id="previous-attempt" class="hint"></div><button id="start-exam" class="primary">Mulai Ujian</button></div>
+    </section>
+
+    <section id="exam-screen" class="hidden">
+      <div class="exam-head">
+        <div><div class="eyebrow" id="section-label">TWK</div><h2 id="exam-title">Tes Wawasan Kebangsaan</h2></div>
+        <div class="timerbox"><small>SISA WAKTU</small><strong id="timer">100:00</strong></div>
+      </div>
+      <div class="progress-wrap"><div id="progress-bar"></div></div><div class="hint" id="live-score">Nilai sementara: TWK 0 • TIU 0 • TKP 0</div>
+      <div class="exam-layout">
+        <article class="panel question-panel">
+          <div class="question-meta"><span id="question-counter">Soal 1 dari 110</span><span id="answered-count">Terjawab 0/110</span></div>
+          <h3 id="question-text">Memuat soal...</h3>
+          <div id="options" class="options"></div>
+          <div class="question-actions"><button id="prev-question" class="outline">← Sebelumnya</button><button id="next-question" class="primary">Selanjutnya →</button></div>
+          <button id="finish-exam" class="finish">Selesaikan Ujian</button>
+        </article>
+        <aside class="panel navigator"><h3>Navigasi soal</h3><div id="question-grid"></div><div class="legend"><span><i class="dot done"></i> Terjawab</span><span><i class="dot current"></i> Aktif</span><span><i class="dot"></i> Kosong</span></div></aside>
+      </div>
+    </section>
+
+    <section id="result-screen" class="hidden">
+      <div class="panel result-panel"><div class="eyebrow">HASIL SIMULASI</div><h1>Ujian selesai</h1><p id="result-name"></p><div class="total-score" id="total-score">0</div><small>SKOR TOTAL / 550</small><div class="score-grid"><div><small>TWK</small><b id="score-twk">0 / 150</b></div><div><small>TIU</small><b id="score-tiu">0 / 175</b></div><div><small>TKP</small><b id="score-tkp">0 / 225</b></div></div><p id="result-note" class="hint"></p><button id="back-dashboard" class="primary">Kembali ke Dashboard</button></div>
+    </section>
+
+    <section id="admin-screen" class="hidden">
+      <div class="welcome"><div><div class="eyebrow">ADMINISTRATOR</div><h1>Dashboard pengelola</h1><p>Kelola akun peserta dan pantau hasil ujian.</p></div><button id="admin-logout" class="outline">Keluar</button></div>
+      <div class="admin-grid">
+        <div class="panel"><h2>Buat akun peserta</h2><label>Nama peserta<input id="new-name" placeholder="Nama lengkap"></label><label>ID peserta<input id="new-code" placeholder="Contoh: CPNS-0001"></label><label>Password awal<input id="new-password" type="text" placeholder="Minimal 8 karakter"></label><button id="create-user" class="primary">Buat akun</button><div id="create-status" class="hint"></div><p class="hint">Email login otomatis dibentuk dari ID, misalnya CPNS-0001 menjadi cpns-0001@cat.local. Bagikan ID dan password secara pribadi.</p></div>
+        <div class="panel"><h2>Ringkasan hasil</h2><button id="refresh-results" class="outline">Perbarui data</button><div id="admin-summary" class="stats compact"></div><div class="table-wrap"><table><thead><tr><th>Peserta</th><th>ID</th><th>TWK</th><th>TIU</th><th>TKP</th><th>Total</th><th>Status</th></tr></thead><tbody id="results-body"><tr><td colspan="7">Belum ada data.</td></tr></tbody></table></div></div>
+      </div>
+      <div class="panel"><h2>Bank soal</h2><p>Impor bank soal JSON untuk mengisi 110 soal. Format template dapat diunduh di bawah. Hanya administrator yang dapat mengimpor.</p><div class="inline-actions"><button id="download-template" class="outline">Unduh template JSON</button><label class="file-label">Pilih file JSON<input type="file" id="question-file" accept=".json,application/json"></label><button id="import-questions" class="primary">Impor soal</button></div><div id="import-status" class="hint"></div></div>
+    </section>
+  </main>
+  <footer>CAT CPNS Online • Aplikasi simulasi independen, bukan situs resmi BKN.</footer>
+  <div id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
