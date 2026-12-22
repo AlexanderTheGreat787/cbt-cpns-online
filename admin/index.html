@@ -1,1 +1,119 @@
 
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#102C50">
+  <title>Admin | Simulasi CBT CPNS</title>
+  <link rel="stylesheet" href="../styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="admin-portal">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon">▦</span>
+      <div>
+        <b>SIMULASI CBT CPNS</b>
+        <small>ADMINISTRATOR PORTAL</small>
+      </div>
+    </div>
+    <a href="../" class="session-label" style="color:white;text-decoration:none">Portal Peserta ↗</a>
+  </header>
+
+  <main>
+    <section id="admin-setup" class="panel narrow hidden">
+      <div class="eyebrow">PENGATURAN SISTEM</div>
+      <h1>Hubungkan aplikasi</h1>
+      <p>Masukkan konfigurasi Supabase untuk menghubungkan portal ini dengan database aplikasi.</p>
+      <label>Supabase Project URL
+        <input id="admin-supabase-url" placeholder="https://xxxx.supabase.co">
+      </label>
+      <label>Supabase anon / publishable key
+        <textarea id="admin-supabase-key" rows="3" placeholder="Masukkan public key"></textarea>
+      </label>
+      <button id="admin-save-config" class="primary" style="width:100%">Simpan konfigurasi</button>
+      <p class="hint">Gunakan hanya anon/public key. Jangan pernah memasukkan service-role key.</p>
+      <div id="admin-setup-error" class="error"></div>
+    </section>
+
+    <section id="admin-login" class="panel narrow hidden">
+      <div class="eyebrow">ADMINISTRATOR</div>
+      <h1>Selamat datang kembali.</h1>
+      <p>Masuk untuk mengelola peserta, bank soal, dan hasil simulasi.</p>
+      <label>Email administrator
+        <input id="admin-email" type="email" autocomplete="username" placeholder="Email admin">
+      </label>
+      <label>Password
+        <input id="admin-password" type="password" autocomplete="current-password" placeholder="Password">
+      </label>
+      <button id="admin-login-btn" class="primary" style="width:100%">Masuk ke Dashboard</button>
+      <div id="admin-login-error" class="error"></div>
+      <p class="hint" style="margin-top:18px">Halaman khusus administrator. Peserta silakan menggunakan Portal Peserta.</p>
+    </section>
+
+    <section id="admin-dashboard" class="hidden">
+      <div class="welcome">
+        <div>
+          <div class="eyebrow">PUSAT KENDALI</div>
+          <h1>Dashboard Admin</h1>
+          <p id="admin-welcome">Kelola sistem simulasi CBT CPNS.</p>
+        </div>
+        <button id="admin-logout" class="outline">Keluar</button>
+      </div>
+
+      <div class="admin-grid">
+        <div class="panel">
+          <h2>Buat akun peserta</h2>
+          <label>Nama peserta
+            <input id="new-name" placeholder="Nama lengkap">
+          </label>
+          <label>ID peserta
+            <input id="new-code" placeholder="Contoh: CPNS-0001">
+          </label>
+          <label>Password awal
+            <input id="new-password" type="text" placeholder="Minimal 8 karakter">
+          </label>
+          <button id="create-user" class="primary">Buat akun peserta</button>
+          <div id="create-status" class="hint"></div>
+          <p class="hint">ID login peserta akan otomatis dibentuk menjadi alamat email internal.</p>
+        </div>
+
+        <div class="panel">
+          <h2>Ringkasan hasil ujian</h2>
+          <button id="refresh-results" class="outline">Perbarui data</button>
+          <div id="admin-summary" class="stats compact"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Peserta</th><th>ID</th><th>TWK</th><th>TIU</th><th>TKP</th><th>Total</th><th>Status</th></tr>
+              </thead>
+              <tbody id="results-body">
+                <tr><td colspan="7">Belum ada data.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Bank soal</h2>
+        <p>Impor bank soal dalam format JSON. File harus berisi tepat 110 soal dengan urutan TWK, TIU, dan TKP.</p>
+        <div class="inline-actions">
+          <button id="download-template" class="outline">Unduh template JSON</button>
+          <label class="file-label">Pilih file JSON
+            <input type="file" id="question-file" accept=".json,application/json">
+          </label>
+          <button id="import-questions" class="primary">Impor soal</button>
+        </div>
+        <div id="import-status" class="hint"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Simulasi CBT CPNS • Portal Administrator</footer>
+  <div id="toast" role="status"></div>
+  <script src="admin.js"></script>
+</body>
+</html>
+
